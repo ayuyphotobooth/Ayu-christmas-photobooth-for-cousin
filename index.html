@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Family Photobooth — Ayuy Studio Photo Booth</title>
+  <style>
+    :root {
+      --pine: #13362a;
+      --pine-deep: #0b221a;
+      --cream: #fcf7ee;
+      --ivory: #fffdf9;
+      --crimson: #a8282f;
+      --gold: #d9b15f;
+      --ink: #1d2a24;
+      --muted: #5d6e66;
+      --border: #e3d7c3;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1d4a3a 0%, var(--pine-deep) 65%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 253, 249, 0.55);
+      font-size: 14px;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(108vh) rotate(360deg); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: rgba(252, 247, 238, 0.96);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--pine);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .hero h1 {
+      margin: 10px 0 4px;
+      font-size: 1.65rem;
+      color: var(--pine);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .mode-btn {
+      border: 2px solid var(--border);
+      background: var(--ivory);
+      color: var(--ink);
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s ease;
+    }
+    .mode-btn.active {
+      background: var(--crimson);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .mode-btn strong { display: block; font-size: 1rem; }
+    .mode-btn span { font-size: 0.83rem; opacity: 0.9; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 840px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0d1f18;
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video, .placeholder {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    video.mirrored { transform: scaleX(-1); }
+
+    .placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #e6efe9;
+      padding: 18px;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .countdown {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 34, 26, 0.45);
+      color: #fff;
+      font-size: 4.5rem;
+      font-weight: 800;
+    }
+    .countdown.active { display: flex; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button, .upload-btn {
+      border: 1px solid var(--border);
+      background: var(--ivory);
+      color: var(--ink);
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--pine);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    button.crimson {
+      background: var(--crimson);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    button.active {
+      background: #f4e6c4;
+      border-color: var(--pine);
+      color: var(--pine);
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .upload-btn { display: inline-flex; align-items: center; gap: 6px; }
+    input[type="file"] { display: none; }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .slot {
+      aspect-ratio: 4 / 3;
+      border: 1.5px dashed var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--ivory);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .slot img { width: 100%; height: 100%; object-fit: cover; }
+
+    .preview-box {
+      display: flex;
+      justify-content: center;
+      background: var(--ivory);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    #outCanvas {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+    }
+
+    .f-normal { filter: none; }
+    .f-warm { filter: sepia(0.32) saturate(1.25) contrast(1.04) brightness(1.03); }
+    .f-bw { filter: grayscale(1) contrast(1.15); }
+    .f-dreamy { filter: brightness(1.08) contrast(0.92) saturate(1.18); }
+  </style>
+</head>
+<body>
+  <div class="snow" id="snow"></div>
+
+  <div class="wrap">
+    <header class="hero">
+      <div class="badge">Edisi Khusus Keluarga &amp; Sepupu • Natal 2026</div>
+      <h1>Christmas Family Photobooth</h1>
+      <p>Ayuy Studio Photo Booth — Tetap hangat walau terpisah jarak.</p>
+
+      <div class="mode-switch">
+        <button id="modeChallenge" class="mode-btn active" type="button">
+          <strong>1 Foto Challenge</strong>
+          <span>Bingkai "Fotbar Virtual 2026" untuk kolase CapCut</span>
+        </button>
+        <button id="modeBonus" class="mode-btn" type="button">
+          <strong>Bonus Strip (4 Foto)</strong>
+          <span>Otomatis 3-2-1 atau klik per slot • Strip vertikal HD</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="stage">
+          <video id="video" class="mirrored" autoplay playsinline muted></video>
+          <div id="placeholder" class="placeholder">
+            <strong>Kamera Siap Digunakan</strong>
+            <span>Tekan <em>Buka Kamera</em> (HTTPS/Chrome) atau <em>Upload Foto</em>.</span>
+          </div>
+          <div id="countdown" class="countdown"></div>
+        </div>
+
+        <div id="status" class="status">Mode: 1 Foto Challenge</div>
+
+        <div class="row">
+          <button id="btnCamera" class="primary" type="button">Buka Kamera</button>
+          <button id="btnSnap" class="crimson" type="button" disabled>Ambil Foto (3-2-1)</button>
+          <button id="btnAutoStrip" type="button" disabled>Auto 4 Foto</button>
+          <button id="btnFlip" type="button" disabled>Ganti Kamera</button>
+          <label class="upload-btn">
+            Upload Foto
+            <input id="fileInput" type="file" accept="image/*" capture="user" />
+          </label>
+          <button id="btnReset" type="button">Ulangi</button>
+        </div>
+
+        <div class="row" aria-label="Filter">
+          <button class="filter-btn active" data-filter="normal" type="button">Normal</button>
+          <button class="filter-btn" data-filter="warm" type="button">Warm Vintage</button>
+          <button class="filter-btn" data-filter="bw" type="button">B&amp;W</button>
+          <button class="filter-btn" data-filter="dreamy" type="button">Dreamy Polaroid</button>
+        </div>
+
+        <div id="slotsWrap" class="slots" style="display:none;"></div>
+      </section>
+
+      <section class="card">
+        <div class="preview-box">
+          <canvas id="outCanvas" width="1080" height="1350"></canvas>
+        </div>
+        <div class="row">
+          <button id="btnDownload" class="primary" style="flex:1;" type="button" disabled>Unduh HD PNG</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const snowEl = document.getElementById('snow');
+    for (let i = 0; i < 24; i++) {
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = '❄';
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.fontSize = (10 + Math.random() * 12) + 'px';
+      f.style.animationDuration = (7 + Math.random() * 8) + 's';
+      f.style.animationDelay = (-Math.random() * 10) + 's';
+      snowEl.appendChild(f);
+    }
+
+    let mode = 'challenge'; // 'challenge' | 'bonus'
+    let filterName = 'normal';
+    let facingMode = 'user';
+    let stream = null;
+    let busy = false;
+    let challengePhoto = null;
+    const stripPhotos = [null, null, null, null];
+    let selectedSlot = 0;
+
+    const video = document.getElementById('video');
+    const placeholder = document.getElementById('placeholder');
+    const countdownEl = document.getElementById('countdown');
+    const statusEl = document.getElementById('status');
+    const slotsWrap = document.getElementById('slotsWrap');
+    const canvas = document.getElementById('outCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const modeChallenge = document.getElementById('modeChallenge');
+    const modeBonus = document.getElementById('modeBonus');
+    const btnCamera = document.getElementById('btnCamera');
+    const btnSnap = document.getElementById('btnSnap');
+    const btnAutoStrip = document.getElementById('btnAutoStrip');
+    const btnFlip = document.getElementById('btnFlip');
+    const btnReset = document.getElementById('btnReset');
+    const btnDownload = document.getElementById('btnDownload');
+    const fileInput = document.getElementById('fileInput');
+
+    function filterCss(name) {
+      if (name === 'warm') return 'sepia(0.32) saturate(1.25) contrast(1.04) brightness(1.03)';
+      if (name === 'bw') return 'grayscale(1) contrast(1.15)';
+      if (name === 'dreamy') return 'brightness(1.08) contrast(0.92) saturate(1.18)';
+      return 'none';
+    }
+
+    function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+    function drawCover(img, dx, dy, dw, dh) {
+      const iw = img.videoWidth || img.naturalWidth || img.width;
+      const ih = img.videoHeight || img.naturalHeight || img.height;
+      const tRatio = dw / dh;
+      const sRatio = iw / ih;
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      if (sRatio > tRatio) { sw = ih * tRatio; sx = (iw - sw) / 2; }
+      else { sh = iw / tRatio; sy = (ih - sh) / 2; }
+
+      ctx.save();
+      ctx.filter = filterCss(filterName);
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+      ctx.restore();
+
+      if (filterName === 'dreamy') {
+        ctx.save();
+        const g = ctx.createRadialGradient(dx + dw / 2, dy + dh / 2, Math.min(dw, dh) * 0.15, dx + dw / 2, dy + dh / 2, Math.max(dw, dh) * 0.75);
+        g.addColorStop(0, 'rgba(255,250,252,0.06)');
+        g.addColorStop(1, 'rgba(255,222,235,0.32)');
+        ctx.fillStyle = g;
+        ctx.fillRect(dx, dy, dw, dh);
+        ctx.restore();
+      }
+    }
+
+    function loadImg(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.src = src;
+      });
+    }
+
+    function renderSlots() {
+      slotsWrap.style.display = mode === 'bonus' ? 'grid' : 'none';
+      slotsWrap.innerHTML = '';
+      stripPhotos.forEach((src, i) => {
+        const div = document.createElement('div');
+        div.className = 'slot';
+        div.style.outline = i === selectedSlot ? '2.5px solid #a8282f' : 'none';
+        if (src) {
+          const im = document.createElement('img');
+          im.src = src;
+          im.className = 'f-' + filterName;
+          div.appendChild(im);
+        } else {
+          div.textContent = '#' + (i + 1);
+        }
+        div.addEventListener('click', () => { selectedSlot = i; renderSlots(); });
+        slotsWrap.appendChild(div);
+      });
+    }
+
+    async function renderOutput() {
+      if (mode === 'challenge') {
+        canvas.width = 1080;
+        canvas.height = 1350;
+        ctx.fillStyle = '#13362a';
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        ctx.strokeStyle = '#d9b15f';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(34, 34, 1012, 1282);
+
+        ctx.fillStyle = '#fcf7ee';
+        ctx.font = '700 44px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('FOTBAR VIRTUAL 2026', 540, 118);
+
+        ctx.fillStyle = '#efe6d5';
+        ctx.fillRect(84, 165, 912, 970);
+
+        const im = await loadImg(challengePhoto);
+        if (im) {
+          drawCover(im, 84, 165, 912, 970);
+        } else {
+          ctx.fillStyle = '#5d6e66';
+          ctx.font = '600 38px system-ui, sans-serif';
+          ctx.fillText('FOTO CHALLENGE (1 FOTO)', 540, 660);
+        }
+
+        ctx.fillStyle = '#d9b15f';
+        ctx.font = '700 32px system-ui, sans-serif';
+        ctx.fillText('Merry Christmas • Ayuy Studio Photo Booth', 540, 1235);
+        btnDownload.disabled = !challengePhoto;
+      } else {
+        canvas.width = 1080;
+        canvas.height = 2600;
+        ctx.fillStyle = '#a8282f';
+        ctx.fillRect(0, 0, 1080, 2600);
+
+        ctx.strokeStyle = '#d9b15f';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(32, 32, 1016, 2536);
+
+        ctx.fillStyle = '#fcf7ee';
+        ctx.font = '700 44px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BONUS STRIP • NATAL 2026', 540, 106);
+
+        const imgs = await Promise.all(stripPhotos.map(loadImg));
+        const slotW = 912, slotH = 510, startY = 152, gap = 36;
+        for (let i = 0; i < 4; i++) {
+          const y = startY + i * (slotH + gap);
+          ctx.fillStyle = '#fcf7ee';
+          ctx.fillRect(84, y, slotW, slotH);
+          if (imgs[i]) drawCover(imgs[i], 84, y, slotW, slotH);
+          else {
+            ctx.fillStyle = '#5d6e66';
+            ctx.font = '600 34px system-ui, sans-serif';
+            ctx.fillText('SLOT #' + (i + 1), 540, y + slotH / 2 + 12);
+          }
+        }
+
+        ctx.fillStyle = '#d9b15f';
+        ctx.font = '700 32px system-ui, sans-serif';
+        ctx.fillText('Ayuy Studio Photo Booth', 540, 2505);
+        btnDownload.disabled = stripPhotos.some((p) => !p);
+      }
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Browser tidak mendukung kamera langsung; gunakan Upload Foto.';
+        return;
+      }
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.classList.toggle('mirrored', facingMode === 'user');
+        placeholder.style.display = 'none';
+        btnSnap.disabled = false;
+        btnAutoStrip.disabled = mode !== 'bonus';
+        btnFlip.disabled = false;
+        statusEl.textContent = 'Kamera aktif';
+      } catch {
+        statusEl.textContent = 'Izin kamera diblokir. Gunakan tombol Upload Foto.';
+      }
+    }
+
+    function captureFrame() {
+      const cap = document.createElement('canvas');
+      cap.width = video.videoWidth || 1280;
+      cap.height = video.videoHeight || 960;
+      const cctx = cap.getContext('2d');
+      if (facingMode === 'user') { cctx.translate(cap.width, 0); cctx.scale(-1, 1); }
+      cctx.drawImage(video, 0, 0, cap.width, cap.height);
+      return cap.toDataURL('image/png');
+    }
+
+    async function countdownAndCapture(targetSlot = 0) {
+      for (const n of ['3', '2', '1']) {
+        countdownEl.textContent = n;
+        countdownEl.classList.add('active');
+        await sleep(750);
+      }
+      countdownEl.textContent = 'SNAP!';
+      await sleep(220);
+      countdownEl.classList.remove('active');
+
+      const dataUrl = captureFrame();
+      if (mode === 'challenge') {
+        challengePhoto = dataUrl;
+      } else {
+        stripPhotos[targetSlot] = dataUrl;
+        selectedSlot = (targetSlot + 1) % 4;
+        renderSlots();
+      }
+      await renderOutput();
+    }
+
+    btnSnap.addEventListener('click', async () => {
+      if (!stream || busy) return;
+      busy = true;
+      btnSnap.disabled = true;
+      btnAutoStrip.disabled = true;
+      await countdownAndCapture(selectedSlot);
+      busy = false;
+      btnSnap.disabled = false;
+      btnAutoStrip.disabled = mode !== 'bonus';
+      statusEl.textContent = mode === 'challenge' ? 'Foto challenge siap diunduh!' : 'Slot tersimpan — siap pose berikutnya.';
+    });
+
+    btnAutoStrip.addEventListener('click', async () => {
+      if (!stream || busy || mode !== 'bonus') return;
+      busy = true;
+      btnSnap.disabled = true;
+      btnAutoStrip.disabled = true;
+      for (let i = 0; i < 4; i++) {
+        selectedSlot = i;
+        renderSlots();
+        statusEl.textContent = `Auto Strip: Foto ${i + 1} dari 4...`;
+        await countdownAndCapture(i);
+        if (i < 3) await sleep(600);
+      }
+      busy = false;
+      btnSnap.disabled = false;
+      btnAutoStrip.disabled = false;
+      statusEl.textContent = '4 foto Bonus Strip selesai!';
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        if (mode === 'challenge') challengePhoto = reader.result;
+        else {
+          stripPhotos[selectedSlot] = reader.result;
+          selectedSlot = (selectedSlot + 1) % 4;
+          renderSlots();
+        }
+        await renderOutput();
+      };
+      reader.readAsDataURL(file);
+      fileInput.value = '';
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterName = btn.dataset.filter;
+        video.className = `${facingMode === 'user' ? 'mirrored ' : ''}f-${filterName}`;
+        renderSlots();
+        await renderOutput();
+      });
+    });
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      modeChallenge.classList.toggle('active', mode === 'challenge');
+      modeBonus.classList.toggle('active', mode === 'bonus');
+      btnAutoStrip.disabled = !stream || mode !== 'bonus';
+      statusEl.textContent = mode === 'challenge' ? 'Mode: 1 Foto Challenge' : 'Mode: Bonus Strip (4 Foto)';
+      renderSlots();
+      renderOutput();
+    }
+
+    modeChallenge.addEventListener('click', () => setMode('challenge'));
+    modeBonus.addEventListener('click', () => setMode('bonus'));
+    btnCamera.addEventListener('click', startCamera);
+    btnFlip.addEventListener('click', () => { facingMode = facingMode === 'user' ? 'environment' : 'user'; startCamera(); });
+    btnReset.addEventListener('click', async () => {
+      challengePhoto = null;
+      for (let i = 0; i < 4; i++) stripPhotos[i] = null;
+      selectedSlot = 0;
+      renderSlots();
+      await renderOutput();
+    });
+    btnDownload.addEventListener('click', async () => {
+      await renderOutput();
+      const a = document.createElement('a');
+      a.download = `christmas-photobooth-${mode}-${filterName}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    renderSlots();
+    renderOutput();
+  </script>
+</body>
+</html>
